@@ -1,11 +1,17 @@
 # deeplearning-repo-2
 
+# 시스템 구상도
+
+# 협업툴
+
+# 
+
 # GUI
 ![Screenshot from 2023-11-27 19-05-38](https://github.com/addinedu-ros-3rd/deeplearning-repo-2/assets/91608731/5fcaa6d6-2f8d-44fc-9d70-bcf8dfda7ec9)
 
   - ## 구현 목표 <br>
     
-    - [ ] Load : 사진 혹은 동영상을 불러온다. 동영상의 경우 "Video Play" 기능이 나타난다.
+    - [X] Load : 사진 혹은 동영상을 불러온다. 동영상의 경우 "Video Play" 기능이 나타난다.
     - [ ] Save : 사진, 동영상 혹은 WebCam을 이미지로 저장한다. 특정 경로를 설정할 경우 해당 경로로만 이미지가 저장된다.
     - [ ] Cam : WebCam을 불러온다. On, Off가 가능하다.
     - [ ] Clear : GUI 내의 display 공간에 있는 사진, 동영상 혹은 WebCam을 지운다.
