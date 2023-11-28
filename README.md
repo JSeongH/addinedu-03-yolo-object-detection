@@ -7,7 +7,7 @@
 # 
 
 # GUI
-![Screenshot from 2023-11-27 19-05-38](https://github.com/addinedu-ros-3rd/deeplearning-repo-2/assets/91608731/5fcaa6d6-2f8d-44fc-9d70-bcf8dfda7ec9)
+![Screenshot from 2023-11-28 17-55-10](https://github.com/addinedu-ros-3rd/deeplearning-repo-2/assets/91608731/6fd6de08-d7f0-4595-a42f-c661fd36e5dd)
 
   - ## 구현 목표 <br>
     
