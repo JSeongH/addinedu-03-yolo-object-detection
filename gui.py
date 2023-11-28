@@ -94,7 +94,7 @@ class video_gui(QMainWindow, gui_path):
         
 
         self.btnSetting.clicked.connect(self.option_setting)
-        # self.btnDetection.clicked.connect(self.use_detection)
+        self.btnDetection.clicked.connect(self.use_detection)
         self.btnText.clicked.connect(self.in_out_text)
 
 
