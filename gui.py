@@ -12,6 +12,8 @@ import cv2
 
 from image_preprocessing import image_load
 from video_preprocessing import video_load
+from media import media_video
+from visual_webcam import webcam_on
 
 
 
@@ -25,9 +27,17 @@ class video_gui(QMainWindow, gui_path):
         self.setupUi(self)
         self.setWindowTitle("Team2 달려갔서영 - Object Detection for Real Driving")
 
+        self.media = media_video(self, self.videoDisplay)
+
+        # 동영상일 경우 Play 버튼 표시와 동영상 재생 시간 표기
+        self.play = "play"
+        self.duration = ""
+
+        # WebCam과 설정창 On/Off
         self.cam = False
         self.setting = False
 
+        # 설정창 내 옵션들 
         self.detection = "Off"
         self.text = "In"
 
@@ -36,20 +46,32 @@ class video_gui(QMainWindow, gui_path):
         self.not_person = False
         self.road = False
 
+        # Video Processing 설정
         self.min = 0
         self.max = 100
+
+        self.sliderHSV.setRange(self.min, self.max)
+        self.sliderHSV.setValue((self.min + self.max) // 2)
+        self.sliderBlur.setRange(self.min, self.max)
+        self.sliderBlur.setValue((self.min + self.max) // 2)
 
         self.current_brightness_value = 0
         self.current_blur_value = 0
 
+
+        self.text_space = self.videoDisplay
+        self.save_image = None
+        self.default_visualText = ""
+        self.default_filepath = "../Object-Detection-for-real-driving/data/"
+        self.savePath.setText(self.default_filepath)
         self.image_extension = ["jpg", "png", "jpeg"]
         self.video_extension = ["avi", "mp4", "webm"]
+        self.same_image_save_count = 0
 
         self.boxObjectDetection.hide()
         self.boxVideoProcessing.hide()
         self.videoPlay.hide()
         self.selectDetection.hide()
-
 
         self.pixmap = QPixmap(self.videoDisplay.pixmap())
         self.videoDisplay.setPixmap(self.pixmap)
@@ -57,26 +79,31 @@ class video_gui(QMainWindow, gui_path):
         self.display_width = self.videoDisplay.width()
         self.display_height = self.videoDisplay.height()
 
-
-        self.btnCam.clicked.connect(self.open_cam)
+        # self.btnCam.clicked.connect(self.open_cam)
 
 
         self.btnLoad.clicked.connect(self.load_to_file)
         self.btnSave.clicked.connect(self.save_to_file)
         self.btnClear.clicked.connect(self.clear_to_display)
+
+        # self.btnPlay.clicked.connect(self.video_play)
+        # self.tenPlus.clicked.connect(self.ten_ago)
+        # self.tenMinus.clicked.connect(self.ten_later)
+        # self.videoTimeSlider.sliderMoved.connect(self.change_playtime)
+        # self.videoSpeed.valueChanged.connect(self.change_speed)
+        # self.videoTime.valueChanged.connect(self.update_time)
         
 
         self.btnSetting.clicked.connect(self.option_setting)
-        self.btnDetection.clicked.connect(self.use_detection)
+        # self.btnDetection.clicked.connect(self.use_detection)
         self.btnText.clicked.connect(self.in_out_text)
 
 
-        self.sliderHSV.setRange(self.min, self.max)
-        self.sliderBlur.setRange(self.min, self.max)
+        
 
 
-        # self.sliderHSV.valueChanged.connect(self.change_to_hsv)
-        # self.sliderBlur.valueChanged.connect(self.change_to_blur)
+        # self.sliderHSV.valueChanged.connect(self.change_hsv)
+        # self.sliderBlur.valueChanged.connect(self.change_blur)
 
 
 
@@ -85,16 +112,19 @@ class video_gui(QMainWindow, gui_path):
             self.cam = True
             self.btnCam.setText("On")
             self.btnLoad.hide()
+
+            webcam_on.webcam_start(self)
         
         else:
             self.cam = False
             self.btnCam.setText("Cam")
             self.btnLoad.show()
-
+            
+            webcam_on.webcam_stop(self)
 
 
     def load_to_file(self):
-        filename, _ = QFileDialog.getOpenFileName(self, "My Gallery", "../Object-Detection-for-real-driving/data/", "*.*")
+        filename, _ = QFileDialog.getOpenFileName(self, "My Gallery", self.default_filepath, "*.*")
         extension = filename.split("/")[-1].split(".")[-1]
 
         if extension in self.image_extension:
@@ -108,14 +138,61 @@ class video_gui(QMainWindow, gui_path):
             print("파일을 열 수 없습니다.")
 
 
-    
     def save_to_file(self):
-        pass
+        self.filepath = self.savePath.toPlainText()
+
+        now = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = now + '.png'
+
+        if self.filepath == '':
+            save_filepath = self.default_filepath
+        else:
+            save_filepath = self.filepath
+
+        filesave = save_filepath + filename
+
+        self.pixmap_convert_image
+
+        try:
+            if self.save_image != self.image.all():
+                cv2.imwrite(filesave, self.image)
+                self.save_image = self.image.all()
+                self.text_space.setText("이미지가 저장되었습니다.")
+                self.same_image_save_count = 0
+            
+            else:
+                cv2.imwrite(filesave, self.image)
+                self.same_image_save_count += 1
+                self.text_space.setText(f"이미지가 저장되었습니다.({self.same_image_save_count})")
+        
+        except:
+            self.text_space.setText("저장할 이미지가 없습니다.")
+
+    
+    def pixmap_convert_image(self):
+        q_image = self.videoDisplay.pixmap().toImage()
+        byte_array = q_image.constBits()
+        byte_array.setsize(q_image.byteCount())
+        image = np.array(byte_array).reshape(q_image.height(), q_image.width(), 4)
+
+        self.image = cv2.cvtColor(image, cv2.COLOR_RGBA2BGR)
 
 
     def clear_to_display(self):
         self.videoDisplay.clear()
+        self.visualText.clear()
 
+
+    def video_play(self):
+        if self.play == "play":
+            self.play = "stop"
+            self.media.play_media()
+            self.btnPlay.setText(self.play)
+
+        else:
+            self.play = "play"
+            self.media.stop_media()
+            self.btnPlay.setText(self.play)
 
 
     def option_setting(self):
@@ -130,7 +207,6 @@ class video_gui(QMainWindow, gui_path):
             self.boxVideoProcessing.hide()
 
 
-
     def use_detection(self):
         if self.detection == "Off":
             self.detection = "On"
@@ -143,15 +219,23 @@ class video_gui(QMainWindow, gui_path):
             self.selectDetection.hide()
 
 
-
     def in_out_text(self):
         if self.text == "In":
             self.text = "Out"
             self.btnText.setText(self.text)
+            self.text_space = self.visualText
+            text = self.videoDisplay.text()
+            self.visualText.setText(text)
+            self.videoDisplay.setText("")
 
         else:
             self.text = "In"
             self.btnText.setText(self.text)
+            self.text_space = self.videoDisplay
+            text = self.visualText.text()
+            self.videoDisplay.setText(text)
+            self.visualText.setText("")
+
 
 
 
