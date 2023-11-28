@@ -4,7 +4,6 @@ from PyQt5.QtGui import *
 import cv2
 import imutils
 import time
-import os
 
 
 
