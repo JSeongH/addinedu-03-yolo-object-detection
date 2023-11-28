@@ -14,6 +14,7 @@ from image_preprocessing import image_load
 from video_preprocessing import video_load
 from media import media_video
 from visual_webcam import webcam_on
+from HSV_and_Blur import hsv_blur_change
 
 
 
@@ -51,16 +52,14 @@ class video_gui(QMainWindow, gui_path):
         self.max = 100
 
         self.sliderHSV.setRange(self.min, self.max)
-        self.sliderHSV.setValue((self.min + self.max) // 2)
+        self.sliderHSV.setValue(0)
         self.sliderBlur.setRange(self.min, self.max)
-        self.sliderBlur.setValue((self.min + self.max) // 2)
-
-        self.current_brightness_value = 0
-        self.current_blur_value = 0
+        self.sliderBlur.setValue(0)
 
 
         self.text_space = self.videoDisplay
         self.save_image = None
+        self.prev_image = None
         self.default_visualText = ""
         self.default_filepath = "../Object-Detection-for-real-driving/data/"
         self.savePath.setText(self.default_filepath)
@@ -99,11 +98,8 @@ class video_gui(QMainWindow, gui_path):
         self.btnText.clicked.connect(self.in_out_text)
 
 
-        
-
-
-        # self.sliderHSV.valueChanged.connect(self.change_hsv)
-        # self.sliderBlur.valueChanged.connect(self.change_blur)
+        self.sliderHSV.valueChanged.connect(self.change_video_value)
+        self.sliderBlur.valueChanged.connect(self.change_video_value)
 
 
 
@@ -237,8 +233,21 @@ class video_gui(QMainWindow, gui_path):
             self.visualText.setText("")
 
 
+    def change_video_value(self):
+        try:
+            if self.prev_image != self.image.all():
+                self.sliderHSV.setValue(0)
+                self.sliderBlur.setValue(0)
+                self.prev_image = self.image.all()
 
+                self.visualText.clear()
 
+            current_hsv = self.sliderHSV.value()
+            current_blur = self.sliderBlur.value()
+            hsv_blur_change(self, self.image, current_hsv, current_blur)
+
+        except:
+            self.visualText.setText("이미지를 넣어주세요.")
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)    
