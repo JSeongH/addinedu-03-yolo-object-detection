@@ -37,7 +37,7 @@ class video_gui(QMainWindow, gui_path):
         # WebCam과 설정창 On/Off
         self.cam = False
         self.setting = False
-        self.cam_num = -1
+        self.cam_num = 3
 
 
         # 설정창 내 옵션들 
