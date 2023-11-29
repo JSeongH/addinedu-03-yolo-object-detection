@@ -6,6 +6,7 @@ import imutils
 import time
 
 from image_preprocessing import image_load
+from video_preprocessing import video_load
 
 
 
@@ -18,13 +19,13 @@ class hsv_blur_change:
         print("======================")
 
 
-    def __init__(self, main, image, hsv, blur):
+    def __init__(self, main, video_display_image, hsv, blur, flag):
         self.main = main
-        self.image = image
+        self.image = video_display_image
         self.current_hsv = hsv
         self.current_blur = blur
 
-        self.update()
+        self.update(flag)
 
 
     def change_hsv(self, image, value):
@@ -50,10 +51,15 @@ class hsv_blur_change:
         return img    
     
 
-    def update(self):
+    def update(self, flag):
         img = self.change_hsv(self.image,  self.current_hsv)
-        img = self.change_blur(self.image, self.current_blur)
-        image_load.setPhoto(self.main, img)
+        img = self.change_blur(img, self.current_blur)
+
+        if flag:
+            video_load.setFrame(self.main, img)
+        
+        else:
+            image_load.setPhoto(self.main, img)
     
 
 

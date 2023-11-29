@@ -14,19 +14,21 @@ class video_load:
         print("gui.py에서 실행해 주세요.")
         print("======================")
 
-    def load_to_video(self, frame):
-        self.cap = cv2.VideoCapture(frame)
+
+    def load_to_video(self, frame, flag):
+
+        if flag == False:
+            self.cap = cv2.VideoCapture(frame)
 
         if not self.cap.isOpened():
             print("동영상을 열 수 없습니다.")
 
-        
+        video_load.setFrame(self, flag)
+
+
+    def setFrame(self, flag):
         self.frame_rate = 20
 
-        video_load.setFrame(self)
-
-
-    def setFrame(self):
         while True:
             ret, frame = self.cap.read()
 
@@ -44,8 +46,22 @@ class video_load:
             QApplication.processEvents()
             time.sleep(1.0 / self.frame_rate)
 
+            if flag == False:
+                break
+
         
         self.cap.release()
+
+
+    def open_cam(self, flag, cam_num):
+        if flag:
+            self.cap = cv2.VideoCapture(cam_num)
+
+        if not self.cap.isOpened():
+            print("동영상을 열 수 없습니다.")
+
+        video_load.setFrame(self, flag)
+
 
 
 if __name__ == "__main__":

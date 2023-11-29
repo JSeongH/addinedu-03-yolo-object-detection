@@ -13,7 +13,6 @@ import cv2
 from image_preprocessing import image_load
 from video_preprocessing import video_load
 from media import media_video
-from visual_webcam import webcam_on
 from HSV_and_Blur import hsv_blur_change
 
 
@@ -34,18 +33,19 @@ class video_gui(QMainWindow, gui_path):
         self.play = "play"
         self.duration = ""
 
+
         # WebCam과 설정창 On/Off
         self.cam = False
         self.setting = False
+        self.cam_num = -1
+
 
         # 설정창 내 옵션들 
         self.detection = "Off"
         self.text = "In"
 
-        self.all = True
-        self.person = False
-        self.not_person = False
-        self.road = False
+        self.object_detection_option = [True, False, False, False]  # All, Person, Road, Athers
+
 
         # Video Processing 설정
         self.min = 0
@@ -57,29 +57,47 @@ class video_gui(QMainWindow, gui_path):
         self.sliderBlur.setValue(0)
 
 
+        # 이미지 저장시 혹은 object detection 시 문구 출력할 위치
         self.text_space = self.videoDisplay
+        self.default_visualText = ""
+
+
+        # 이미지 혹은 비디오 변경 확인용
         self.save_image = None
         self.prev_image = None
-        self.default_visualText = ""
+
+
+        # 이미지 저장 관련 변수들
         self.default_filepath = "../Object-Detection-for-real-driving/data/"
         self.savePath.setText(self.default_filepath)
+
+
+        # 허용하는 확장자
         self.image_extension = ["jpg", "png", "jpeg"]
         self.video_extension = ["avi", "mp4", "webm"]
+
+
+        # 같은 이미지 중복 저장시 count하여 저장시 출력 문구에 같이 출력
         self.same_image_save_count = 0
 
+
+        # 처음 UI를 실행할 때 필요치 않아 숨기는 기능들
         self.boxObjectDetection.hide()
         self.boxVideoProcessing.hide()
         self.videoPlay.hide()
         self.selectDetection.hide()
 
+
+        # QLabel에 이미지 출력을 위한 설정
         self.pixmap = QPixmap(self.videoDisplay.pixmap())
         self.videoDisplay.setPixmap(self.pixmap)
 
         self.display_width = self.videoDisplay.width()
         self.display_height = self.videoDisplay.height()
 
-        # self.btnCam.clicked.connect(self.open_cam)
 
+        # 제공하는 기능들 선택시 적용
+        self.btnCam.clicked.connect(self.open_cam)
 
         self.btnLoad.clicked.connect(self.load_to_file)
         self.btnSave.clicked.connect(self.save_to_file)
@@ -92,11 +110,9 @@ class video_gui(QMainWindow, gui_path):
         # self.videoSpeed.valueChanged.connect(self.change_speed)
         # self.videoTime.valueChanged.connect(self.update_time)
         
-
         self.btnSetting.clicked.connect(self.option_setting)
         self.btnDetection.clicked.connect(self.use_detection)
         self.btnText.clicked.connect(self.in_out_text)
-
 
         self.sliderHSV.valueChanged.connect(self.change_video_value)
         self.sliderBlur.valueChanged.connect(self.change_video_value)
@@ -104,22 +120,37 @@ class video_gui(QMainWindow, gui_path):
 
 
     def open_cam(self):
+        """
+        Cam 버튼을 누를 시 이전 상태와 반대가 되며 상태에 따라 Webcam On/Off
+        video_preprocessing 모듈의 video_load 클래스의 open_cam() 함수와 연결
+        인자 : video_gui, 캠을 켰는가에 대한 boolean 값 (True or False)
+        """
+        
         if self.cam == False:
             self.cam = True
             self.btnCam.setText("On")
             self.btnLoad.hide()
 
-            webcam_on.webcam_start(self)
+            # video_load 클래스에서 처리한 이미지를 video_gui의 videoDisplay로 출력하기 위해 
+            # 인자로 video_gui를 넘김
+            video_load.open_cam(self, self.cam, self.cam_num)
         
         else:
             self.cam = False
             self.btnCam.setText("Cam")
             self.btnLoad.show()
             
-            webcam_on.webcam_stop(self)
+            video_load.open_cam(self, self.cam, self.cam_num)
 
 
     def load_to_file(self):
+        """
+        Load 버튼을 누를 시 self.default_filepath로 설정된 경로에 있는 폴더의  모든 확장자를 띄움
+        선택한 파일의 확장자에 따라 image or video 판별해 각 모듈로
+        인자 : video_gui, file 경로
+        비디오의 경우 webcam을 켜는 것이 아닌 저장된 동영상을 호출하므로 False 값 전달
+        """
+
         filename, _ = QFileDialog.getOpenFileName(self, "My Gallery", self.default_filepath, "*.*")
         extension = filename.split("/")[-1].split(".")[-1]
 
@@ -127,14 +158,21 @@ class video_gui(QMainWindow, gui_path):
             image_load.load_to_image(self, filename)
 
         elif extension in self.video_extension:
+            # 비디오 호출시 해당 비디오 영상 조작 버튼들 보여줌
             self.videoPlay.show()
-            video_load.load_to_video(self, filename)
+            video_load.load_to_video(self, filename, False)
         
         else:
             print("파일을 열 수 없습니다.")
 
 
     def save_to_file(self):
+        """
+        videoDisplay에 있는 이미지를 현재 시각을 이름으로 하는 png 확장자로 저장
+        경로는 Save 버튼 옆 Text 박스에서 경로 설정이 가능하며 
+        기본값은 이미지를 불러오는 경로와 같다.
+        """
+
         self.filepath = self.savePath.toPlainText()
 
         now = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -150,6 +188,7 @@ class video_gui(QMainWindow, gui_path):
         self.pixmap_convert_image
 
         try:
+            # 저장할 이미지가 이전 이미지와 동일한가?
             if self.save_image != self.image.all():
                 cv2.imwrite(filesave, self.image)
                 self.save_image = self.image.all()
@@ -235,6 +274,7 @@ class video_gui(QMainWindow, gui_path):
 
     def change_video_value(self):
         try:
+            # if 구문쪽 위치 변경 필요
             if self.prev_image != self.image.all():
                 self.sliderHSV.setValue(0)
                 self.sliderBlur.setValue(0)
@@ -244,7 +284,8 @@ class video_gui(QMainWindow, gui_path):
 
             current_hsv = self.sliderHSV.value()
             current_blur = self.sliderBlur.value()
-            hsv_blur_change(self, self.image, current_hsv, current_blur)
+
+            hsv_blur_change(self, self.image, current_hsv, current_blur, self.cam)
 
         except:
             self.visualText.setText("이미지를 넣어주세요.")
