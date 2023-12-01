@@ -6,8 +6,8 @@ import time
 threshold = 200
 video_path = "driving_test.mp4"
 
-width = 640
-height = 480
+width = 480
+height = 320
 
 kernel_size = 3
 
@@ -156,7 +156,7 @@ def Contour(image):
         cv2.RETR_TREE  # 모든 윤곽선을 검출, 계층구조를 모두 형성 (Tree 구조)
     ]
 
-
+    frame = image.copy()
     # 근사화 방법
     approxy_mode = [
         cv2.CHAIN_APPROX_NONE,  # 윤곽점들의 모든 점을 반환
@@ -165,7 +165,7 @@ def Contour(image):
         cv2.CHAIN_APPROX_TC89_L1  # 프리먼 체인 코드에서의 윤곽선으로 적용
     ]
 
-    gray_frame = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    gray_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
     # 이진화
     _, gray_binary =  cv2.threshold(gray_frame, 127, 255, cv2.THRESH_BINARY)
@@ -186,14 +186,14 @@ def Contour(image):
 
     # 검출된 윤곽선을 그림
     # (이미지, [윤곽선], 윤곽선인덱스, (B, G, R) 두께, 선형 타입)
-    cv2.drawContours(image, contours, -1, (0, 0, 255), 2)
+    cv2.drawContours(frame, contours, -1, (0, 0, 255), 2)
     
 
-    for i in range(len(contours)):
-        cv2.putText(image, str(i), tuple(contours[i][0][0]), cv2.FONT_HERSHEY_COMPLEX, 0.8, (0, 255, 0), 1)
+    # for i in range(len(contours)):
+    #     cv2.putText(image, str(i), tuple(contours[i][0][0]), cv2.FONT_HERSHEY_COMPLEX, 0.8, (0, 255, 0), 1)
         # print(i, hierarchy[0][i])
 
-    return image
+    return frame
 
         
 
@@ -247,7 +247,7 @@ def Morphological_Transformation(image):
 
 
 
-def Morphological_Calculate(image, mode):
+def Morphological_Calculate(image, contour_image, mode):
     """
     구조 요소(Element) 생성 (Kernel_shape, Kernel_size, Center_point)
     Kernel_shape : Rect, Cross, Ellipse
@@ -275,16 +275,18 @@ def Morphological_Calculate(image, mode):
     # 생성된 구조 요소를 활용해 모폴로지 변환 적용
     # (원본배열, 연산방법, 구조요소, 고정점, 반복횟수, 테두리 외삽법, 테두리 색상) / 연산방법에 따라 연산 결과가 달라짐
     # 연산방법에서는 팽창함수와 침식함수도 포함
-    morph_calcul_frame = cv2.morphologyEx(image, calc_mode[mode], kernel, iterations=5)
+    morph_calcul_frame = cv2.morphologyEx(contour_image, calc_mode[mode], kernel, iterations=5)
 
     calcul_mode = []
     for num in range(0, len(calc_mode)):
-        calcul_frame = cv2.morphologyEx(image, calc_mode[num], kernel, iterations=5)
+        calcul_frame = cv2.morphologyEx(contour_image, calc_mode[num], kernel, iterations=5)
         calcul_mode.append(calcul_frame)
 
     axis_1 = np.concatenate((calcul_mode[0], calcul_mode[1], calcul_mode[2]), axis=1)
     axis_0 = np.concatenate((calcul_mode[3], calcul_mode[4], calcul_mode[5]), axis=1)
-    set_morph_calcul = np.concatenate((axis_1, axis_0), axis=0)
+    axis_2 = np.concatenate((image, image, calcul_mode[6]), axis=1)
+    
+    set_morph_calcul = np.concatenate((axis_1, axis_0, axis_2), axis=0)
 
     return morph_calcul_frame, set_morph_calcul
 
@@ -338,11 +340,11 @@ while cap.isOpened():
 
 #---------------------------------------------------------------------------------------------------------
 
-    dilation, erosion, set_morph = Morphological_Transformation(frame)
+    dilation, erosion, set_morph = Morphological_Transformation(contour_frame)
 
 #---------------------------------------------------------------------------------------------------------
 
-    morph_calcul_frame, set_morph_calcul = Morphological_Calculate(frame, 3)
+    morph_calcul_frame, set_morph_calcul = Morphological_Calculate(frame, contour_frame, 3)
 
 #---------------------------------------------------------------------------------------------------------
     
@@ -384,7 +386,7 @@ while cap.isOpened():
     #     cv2.circle(frame, (int(x), int(y)), 3, (0, 0, 255), 2)
 
 
-    cv2.imshow("morph_calcul_frame", set_morph)
+    cv2.imshow("morph_calcul_frame", set_morph_calcul)
 
     key = cv2.waitKey(1)
 
