@@ -327,7 +327,7 @@ def Hough_Transform(image):
     """
     # 검출을 통해 반환된 변수는 (N, 1, 2)차원 / 거리(rho)와 각도(theta)가 저장 되있음
     multi_scale_lines = cv2.HoughLines(multi_scale_canny_frame, 0.8, np.pi/180, 100, srn = 100, stn = 200,
-                           min_theta = 0, max_theta = np.pi)
+                           min_theta = 2, max_theta = np.pi)
     
     """
     (검출할 이미지, 거리, 각도, 임곗값, 최소선 길이, 최대선 간격)
@@ -335,8 +335,8 @@ def Hough_Transform(image):
     최대선 간격 : 검출된 직선들 사이의 최대 허용 간격, 설정값보다 낮은 경우 직선으로 간주하지 않는다.
     """
     # 검출을 통해 반환된 변수는 (N, 1, 4)차원 / 마지막 차원에서 (x1, y1, x2, y2)의 순서로 시작점과 끝점 표시
-    progressive_lines = cv2.HoughLinesP(progressive_canny_frame,  0.8, np.pi/60, 120, 
-                                       minLineLength = 3, maxLineGap = 30)
+    progressive_lines = cv2.HoughLinesP(progressive_canny_frame,  1, np.pi/180, 130, 
+                                       minLineLength = 20, maxLineGap = 1)
     
 
     for i in multi_scale_lines:
