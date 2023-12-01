@@ -4,7 +4,18 @@
 
 # 협업툴
 
-# 
+
+# Line Detection
+
+[Screencast from 12-01-2023 07:47:29 PM.webm](https://github.com/addinedu-ros-3rd/deeplearning-repo-2/assets/91608731/dd6c9306-13ba-4ba6-be78-cb393c228ad5) 
+
+<br>
+
+**보완점**
+  1. 도로 라인을 정확히 그리지 못한다.
+  2. FPS 저하가 일어나므로 코드 최적화 필요
+  3. 점선의 경우 화면 아랫쪽과 인접하지 않으면 아예 인식이 안됨.
+
 
 # GUI
 ![Screenshot from 2023-11-28 17-55-10](https://github.com/addinedu-ros-3rd/deeplearning-repo-2/assets/91608731/6fd6de08-d7f0-4595-a42f-c661fd36e5dd)
@@ -12,11 +23,11 @@
   - ## 구현 목표 <br>
     
     - [X] Load : 사진 혹은 동영상을 불러온다. 동영상의 경우 "Video Play" 기능이 나타난다.
-    - [X] Save : 사진, 동영상 혹은 WebCam을 이미지로 저장한다. 특정 경로를 설정할 경우 해당 경로로만 이미지가 저장된다.
+    - [X] Save : 사진, 동영상 혹은 WebCam을 이미지로 저장한다. 특정 경로를 설정할 경우 해당 경로로만 이미지가 저장된다.<br>
     		  - 보완할 점 : 저장할 파일 이름을 직접 지정하고 저장하는 기능 구현 필요? / display 공간에 text 출력시 이전 이미지가 사라진다.
-    - [X] Cam : WebCam을 불러온다. On, Off가 가능하다.
+    - [X] Cam : WebCam을 불러온다. On, Off가 가능하다.<br>
                 - 보완할 점 : Cam을 켯다가 끌경우 마지막 Cam 장면을 남길 것인가 아니면 Display를 초기화면으로 할 것인가?
-    - [X] Clear : GUI 내의 display 공간에 있는 사진, 동영상 혹은 WebCam을 지운다.
+    - [X] Clear : GUI 내의 display 공간에 있는 사진, 동영상 혹은 WebCam을 지운다.<br>
     		  - 보완할 점 : 동영상이 재생중에는 Clear가 안됨. / 이전에 띄운 사진은 동영상 뒤에 남아있다.
 
     - Video Play
@@ -29,16 +40,16 @@
     - Setting
    
         1. Object Detection Option
-           - [ ] Use : Object Detection 기능을 사용 유무
+           - [ ] Use : Object Detection 기능을 사용 유무<br>
                        사용시 All / Person / Road / Ather 중 선택에서 감지 표시 가능 
-           - [X] Text : 차량 주행 중 특정 상황에 대한 문구를 동영상 안팎 중 어디로 할지 정하는 기능 In, Out
-                        In - 동영상 좌측 상단에 문구 표시 (ex STOP)
-                        Out - 동영상 상단에 문구 표시 
+           - [X] Text : 차량 주행 중 특정 상황에 대한 문구를 동영상 안팎 중 어디로 할지 정하는 기능 In, Out<br>
+                        In - 동영상 좌측 상단에 문구 표시 (ex STOP)<br>
+                        Out - 동영상 상단에 문구 표시 <br>
                         - 보완할 점 : display에 문자를 표기할 때 좌측 상단으로 옮길 것.
       
         3. Video Processing
            - [X] HSV : GUI에 표시되는 이미지의 명도를 조절
-           - [X] Blur : GUI에 표시되는 이미지의 흐릿함 조절
+           - [X] Blur : GUI에 표시되는 이미지의 흐릿함 조절<br>
            		- 보완할 점 : Blur 후 저장을 해도 원본 이미지로 저장이 된다. 동영상은 영향을 받지 않았다. 
            		
            		
@@ -49,3 +60,7 @@
         3. WebCam과 연결해 볼것.
         4. 저장할 시 저장하기 전 세팅 옵션값도 같이 저장되도록 할 것
         5. Load로 다른 것을 불러올 경우 이전 이미지는 없어 질 것. 	
+
+
+
+
