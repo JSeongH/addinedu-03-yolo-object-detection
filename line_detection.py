@@ -4,7 +4,10 @@ import time
 
 
 threshold = 200
-video_path = "driving_test.mp4"
+# video_path = "driving_test.mp4"
+video_path = "traffic_light.png"
+
+category = "image"
 
 width = 480
 height = 320
@@ -12,7 +15,6 @@ height = 320
 kernel_size = 3
 
 
-cap = cv2.VideoCapture(video_path)
 
 
 def GrayScale(image):
@@ -133,7 +135,7 @@ def HSV(image):
 
     # Hue 범위를 조정하여 특정 색상의 범위만 출력
     # (입력 이미지, 낮은 범위, 높은 범위) / 낮은 범위 ~ 높은 범위 사이의 요소를 추출
-    h = cv2.inRange(h, 8, 20)
+    h = cv2.inRange(h, 11, 30)
 
     # 추출한 영역을 mask를 사용해 이미지 위에 덧씌워 해당 부분만 출력
     # (입력이미지1, 입력이미지2, 마스크) / 입력이미지1과 입력이미지2의 픽셀 이진값이 동일한 영역만 AND연산하여 변환
@@ -143,8 +145,15 @@ def HSV(image):
 
 
     # 배열 병합 / 빨간색은 0 ~ 5, 17 ~ 179의 범위로 나뉨 / 두 부분을 합쳐서 한번에 출력하기 위해 사용
-    lower_red = cv2.inRange(hsv_frame, (0, 100, 100), (5, 255, 255))
+    lower_red = cv2.inRange(hsv_frame, (0, 80, 80), (5, 255, 255))
     upper_red = cv2.inRange(hsv_frame, (170, 100, 100), (180, 255, 255))
+
+    lower_orange = cv2.inRange(hsv_frame, (11, 100, 80), (30, 255, 255))
+    # upper_orange = cv2.inRange(hsv_frame, (170, 100, 100), (180, 255, 255))
+
+    lower_green = cv2.inRange(hsv_frame, (60, 75, 80), (100, 255, 255))
+    # upper_blur = cv2.inRange(hsv_frame, (170, 100, 100), (180, 255, 255))
+    
     # (입력이미지1, 가중치1, 입력이미지2, 가중치2, 추가합, 정밀도)
     # 정밀도 : 출력이미지의 정밀도를 설정, 할당하지 않을 경우 입력이미지1과 같은 정밀도로 할당
     # 두 이미지를 합치는 것이므로 가중치1과 2의 값은 1.0, 추가합은 사용하지 않으므로 0.0
@@ -360,100 +369,159 @@ def Hough_Transform(image):
     return multi_scale_canvas, progressive_canvas
 
 
+if category == "image":
+    image = cv2.imread(video_path)
 
-while cap.isOpened():
-    ret, frame = cap.read()
+    hsv_frame, h, s, v, orange, red = HSV(image)
 
-    if not ret:
-        print("웹캠을 열수 없습니다.")
-        break
+    edge_red = cv2.Laplacian(red, -2)
 
-    frame = cv2.resize(frame, (width, height))
+    params = cv2.SimpleBlobDetector_Params()
 
-#---------------------------------------------------------------------------------------------------------
+    # 원하는 설정값으로 파라미터 조정
+    params.minThreshold = 10
+    params.maxThreshold = 200
+    params.filterByArea = True
+    params.minArea = 1500
 
-    gray_frame = GrayScale(frame)
-
-#---------------------------------------------------------------------------------------------------------
-
-    binary_frame, gray_binary_frame = Binary(frame)
-
-#---------------------------------------------------------------------------------------------------------
-
-    blur_frame = Blur(frame)
-
-#---------------------------------------------------------------------------------------------------------
-
-    sobel_frame, gray_sobel_frame = Sobel(frame)
-
-#---------------------------------------------------------------------------------------------------------
-
-    laplacian_frame, gray_laplacian_frame = Laplacian(frame)
-
-#---------------------------------------------------------------------------------------------------------
-
-    canny_frame, gray_canny_frame = Canny(frame)
-
-#---------------------------------------------------------------------------------------------------------
-
-    hsv_frame, h, s, v, orange, red = HSV(frame)
-
-#---------------------------------------------------------------------------------------------------------
-
-    b, g, r, bgz = Channel_Split_Merge(frame)
-    b_g_r = np.concatenate((b, g, r), axis=1)
-
-#---------------------------------------------------------------------------------------------------------
-
-    contour_frame = Contour(frame)
-
-#---------------------------------------------------------------------------------------------------------
-
-    dilation, erosion, set_morph = Morphological_Transformation(frame)
-
-#---------------------------------------------------------------------------------------------------------
-
-    morph_calcul_frame, set_morph_calcul = Morphological_Calculate(frame, contour_frame, 6)
-
-#---------------------------------------------------------------------------------------------------------
-    # 이놈 주석처리 안해두면 렉걸림    
-    multi_scale_hough_frame, progressive_hough_frame = Hough_Transform(frame)
-
-#---------------------------------------------------------------------------------------------------------
- 
-
-
- #---------------------------------------------------------------------------------------------------------
- 
+    # SimpleBlobDetector 객체 생성
+    detector = cv2.SimpleBlobDetector_create(params)
     
+    points = detector.detect(edge_red)
+
+    image_draw = cv2.drawKeypoints(image, points, np.array([]), (0,0,255), cv2.DRAW_MATCHES_FLAGS_DRAW_RICH_KEYPOINTS)
+
+    gray_frame = GrayScale(image)
+
+    gauss_frame = cv2.GaussianBlur(gray_frame, (3, 3), 0)
+
+    _, binary = cv2.threshold(image, 127, 255, cv2.THRESH_BINARY)
+    _, otsu = cv2.threshold(gray_frame, 0, 255, cv2.THRESH_OTSU)
+    _, otsu_frame1 = cv2.threshold(gray_frame, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
+    _, otsu_frame2 = cv2.threshold(gray_frame, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    _, otsu_frame3 = cv2.threshold(gauss_frame, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    adapive_frame = cv2.adaptiveThreshold(gray_frame, threshold, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 467, 37)
+    gauss_adapive_frame = cv2.adaptiveThreshold(gauss_frame, threshold, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 467, 37)
     
-
-    # gauss_frame = cv2.GaussianBlur(mask_in_frame, (3, 3), 0)
-    # canny_to_gauss = cv2.Canny(gauss_frame, 150, 200)
-
+    contour_frame = Contour(image)
+    morph_calcul_frame, set_morph_calcul = Morphological_Calculate(image, contour_frame, 3)
 
 
+    contours, _ = cv2.findContours(otsu_frame3, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+    for contour in contours:
+        x, y, w, h = cv2.boundingRect(contour)  # 영역 경계 좌표(x, y, 너비, 높이)
+
+        cv2.rectangle(image, (x, y), (x + w, y + h), (0, 255, 0), 2)  # 사각형 그리기
+        cv2.putText(image, "Red", (x, y - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 0), 2)
+
+
+
+
+    # cv2.imshow("picture", image_draw)
+    # cv2.imshow("edge_image", edge_red)
+    # cv2.imshow("red", red)
+
+
+    # cv2.imshow("Binary Image", adapive_frame)
+    # cv2.imshow("Otsu Image", gauss_adapive_frame)
+    # cv2.imshow("Otsu with Binary Flag", otsu_frame1)
+    # cv2.imshow("Otsu with Additive Flag", otsu_frame2)
+    # cv2.imshow("Gauss", gauss_frame)
+    cv2.imshow("Gauss2", image)
+
+    cv2.waitKey()
+
+else:
+
+    cap = cv2.VideoCapture(video_path)
+
+    while cap.isOpened():
+        ret, frame = cap.read()
+
+        if not ret:
+            print("웹캠을 열수 없습니다.")
+            break
+
+        frame = cv2.resize(frame, (width, height))
+
+    #---------------------------------------------------------------------------------------------------------
+
+        gray_frame = GrayScale(frame)
+
+    #---------------------------------------------------------------------------------------------------------
+
+        binary_frame, gray_binary_frame = Binary(frame)
+
+    #---------------------------------------------------------------------------------------------------------
+
+        blur_frame = Blur(frame)
+
+    #---------------------------------------------------------------------------------------------------------
+
+        sobel_frame, gray_sobel_frame = Sobel(frame)
+
+    #---------------------------------------------------------------------------------------------------------
+
+        laplacian_frame, gray_laplacian_frame = Laplacian(frame)
+
+    #---------------------------------------------------------------------------------------------------------
+
+        canny_frame, gray_canny_frame = Canny(frame)
+
+    #---------------------------------------------------------------------------------------------------------
+
+        hsv_frame, h, s, v, orange, red = HSV(frame)
+
+    #---------------------------------------------------------------------------------------------------------
+
+        b, g, r, bgz = Channel_Split_Merge(frame)
+        b_g_r = np.concatenate((b, g, r), axis=1)
+
+    #---------------------------------------------------------------------------------------------------------
+
+        contour_frame = Contour(frame)
+
+    #---------------------------------------------------------------------------------------------------------
+
+        dilation, erosion, set_morph = Morphological_Transformation(frame)
+
+    #---------------------------------------------------------------------------------------------------------
+
+        morph_calcul_frame, set_morph_calcul = Morphological_Calculate(frame, contour_frame, 6)
+
+    #---------------------------------------------------------------------------------------------------------
+        # 이놈 주석처리 안해두면 렉걸림    
+        multi_scale_hough_frame, progressive_hough_frame = Hough_Transform(frame)
+
+    #---------------------------------------------------------------------------------------------------------
+
+
+
+    #---------------------------------------------------------------------------------------------------------
     
+        # gauss_frame = cv2.GaussianBlur(mask_in_frame, (3, 3), 0)
+        # canny_to_gauss = cv2.Canny(gauss_frame, 150, 200)
 
 
-    # # 이진화
-    # frame = cv2.adaptiveThreshold(gray_frame, threshold, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 467, 37)
-    # cv2.putText(frame, f"Threshold : {threshold}", (20, 20), cv2.FONT_HERSHEY_COMPLEX, 1, (20, 120, 200), 2)
+        # # 이진화
+        # frame = cv2.adaptiveThreshold(gray_frame, threshold, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 467, 37)
+        # cv2.putText(frame, f"Threshold : {threshold}", (20, 20), cv2.FONT_HERSHEY_COMPLEX, 1, (20, 120, 200), 2)
 
-    # # 코너 검출
-    # corners = cv2.goodFeaturesToTrack(gray_frame, 100, 0.01, 5, blockSize=3, useHarrisDetector=True, k=0.03)
-    
-    # for i in corners:
-    #     x, y = i[0]
-    #     cv2.circle(frame, (int(x), int(y)), 3, (0, 0, 255), 2)
+        # # 코너 검출
+        # corners = cv2.goodFeaturesToTrack(gray_frame, 100, 0.01, 5, blockSize=3, useHarrisDetector=True, k=0.03)
+        
+        # for i in corners:
+        #     x, y = i[0]
+        #     cv2.circle(frame, (int(x), int(y)), 3, (0, 0, 255), 2)
 
 
-    cv2.imshow("morph_calcul_frame", progressive_hough_frame)
+        cv2.imshow("morph_calcul_frame", red)
 
-    key = cv2.waitKey(1)
+        key = cv2.waitKey(1)
 
-    if key == ord("q"):
-        break
+        if key == ord("q"):
+            break
 
-cap.release()
+    cap.release()
 cv2.destroyAllWindows()
