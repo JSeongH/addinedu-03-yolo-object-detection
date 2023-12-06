@@ -161,5 +161,8 @@ cython_debug/
 
 
 
+train/
 media.py
+client.py
+server.py
 
