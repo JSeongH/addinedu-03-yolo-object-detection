@@ -5,9 +5,10 @@ import time
 
 threshold = 200
 # video_path = "driving_test.mp4"
-video_path = "traffic_light.png"
+# video_path = "traffic_light.png"
+video_path = 3
 
-category = "image"
+category = "video"
 
 width = 480
 height = 320
@@ -508,7 +509,7 @@ else:
         # frame = cv2.adaptiveThreshold(gray_frame, threshold, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 467, 37)
         # cv2.putText(frame, f"Threshold : {threshold}", (20, 20), cv2.FONT_HERSHEY_COMPLEX, 1, (20, 120, 200), 2)
 
-        # # 코너 검출
+        # 코너 검출
         # corners = cv2.goodFeaturesToTrack(gray_frame, 100, 0.01, 5, blockSize=3, useHarrisDetector=True, k=0.03)
         
         # for i in corners:
@@ -516,7 +517,7 @@ else:
         #     cv2.circle(frame, (int(x), int(y)), 3, (0, 0, 255), 2)
 
 
-        cv2.imshow("morph_calcul_frame", red)
+        cv2.imshow("morph_calcul_frame", morph_calcul_frame)
 
         key = cv2.waitKey(1)
 
