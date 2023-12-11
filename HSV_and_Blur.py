@@ -5,19 +5,9 @@ import cv2
 import imutils
 import time
 
-from image_preprocessing import image_load
-from video_preprocessing import video_load
-
-
 
 
 class hsv_blur_change:
-
-    def notice():
-        print("======================")
-        print("gui.py에서 실행해 주세요.")
-        print("======================")
-
 
     def __init__(self, main, video_display_image, hsv, blur, flag):
         self.main = main
@@ -62,6 +52,10 @@ class hsv_blur_change:
             image_load.setPhoto(self.main, img)
     
 
+def main():
+    pass
+
+
 
 if __name__ == "__main__":
-    hsv_blur_change.notice()
+    main()
