@@ -5,8 +5,8 @@ import time
 
 threshold = 200
 # video_path = "driving_test.mp4"
-# video_path = "traffic_light.png"
-video_path = 3
+video_path = "daejeon1056.jpg"
+video_path = 2
 
 category = "video"
 
@@ -429,7 +429,7 @@ if category == "image":
     # cv2.imshow("Otsu with Binary Flag", otsu_frame1)
     # cv2.imshow("Otsu with Additive Flag", otsu_frame2)
     # cv2.imshow("Gauss", gauss_frame)
-    cv2.imshow("Gauss2", image)
+    cv2.imshow("Gauss2", orange)
 
     cv2.waitKey()
 
@@ -517,7 +517,7 @@ else:
         #     cv2.circle(frame, (int(x), int(y)), 3, (0, 0, 255), 2)
 
 
-        cv2.imshow("morph_calcul_frame", morph_calcul_frame)
+        cv2.imshow("morph_calcul_frame", red)
 
         key = cv2.waitKey(1)
 

@@ -2,6 +2,7 @@ import datetime
 import cv2
 from ultralytics import YOLO
 import seaborn as sns
+import math
 
 
 def convert_color_palette_to_bgr(palette):
@@ -18,7 +19,7 @@ with open("train/classes.txt", 'r') as f:
 
 classes = file.split('\n')
 
-model = YOLO('train/runs/detect/train5/weights/best.pt')  # 학습 모델 불러오기
+model = YOLO('train/runs/detect/train6/weights/best.pt')  # 학습 모델 불러오기
 
 CONFIDENCE_THRESHOLD = 0.6  # 최소 정확도
 
@@ -26,26 +27,21 @@ num_color = len(classes)
 palette = sns.color_palette("husl", num_color)
 bgr_palette = convert_color_palette_to_bgr(palette)
 
-first_pose = {}
-after_pose = {}
 
-first_point_width = 305 # webcam 기준
-first_point_height = 250
+width = 1024
+height = 768
 
-left_width_gap = 130
-right_width_gap = 100
-up_height_gap = 80
-down_height_gap = 70
+my_coordinate = (width // 2, height)
 
-width_ratio = 2.17
-height_ratio = 2.26
 
 white = (255, 255, 255)
 
 # 웹캠 설정
-cap = cv2.VideoCapture(2)
-cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1024)
-cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 768)
+# cap = cv2.VideoCapture("new_york.mp4")
+cap = cv2.VideoCapture(0)
+cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+
 
 while True:
     start = datetime.datetime.now()  # FPS를 표시하기 위해 현재 시간 가져옴.
@@ -74,11 +70,16 @@ while True:
         
         label = int(data[5])  # 인식한 객체의 라벨(이름)
         color = bgr_palette[label]
+        
+        distance = round(math.sqrt((my_coordinate[0] - class_center_x) ** 2 + (my_coordinate[1] - class_center_y) ** 2), 0) / 100
 
+        print("나와의 거리는 : ", distance)
 
         cv2.rectangle(frame, (xmin, ymin), (xmax, ymax), color, 2)
-        cv2.circle(frame, (class_center_x, class_center_y), 1, (255, 0, 0), cv2.LINE_AA)
+        # cv2.circle(frame, (class_center_x, class_center_y), 1, (255, 0, 0), cv2.LINE_AA)
+        # cv2.circle(frame, my_coordinate, 1, (0, 255, 0), cv2.LINE_AA)
         cv2.putText(frame, classes[label]+' '+str(round(confidence, 2)) + '%', (xmin, ymin), cv2.FONT_ITALIC, 1, (0, 0, 0), 2)
+        cv2.putText(frame, str(distance) + 'm', (class_center_x, class_center_y), cv2.FONT_ITALIC, 1, (0, 0, 0), 2)
 
     end = datetime.datetime.now()  # FPS 종료
 
