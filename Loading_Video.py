@@ -10,7 +10,7 @@ from YOLOv8 import Yolov8Model
 
 
 
-class VideoLoad():
+class VideoLoad:
 
     def __init__(self, select=2, width=1024, height=768, flag=False):
         # 비디오 크기 설정
@@ -146,7 +146,7 @@ def load_yolov8_model():
 
 def main():
     # 매개변수 : 비디오 경로 or 숫자 입력(webcam) / Width / Height / flag
-    VideoLoad(select=0, flag=True)
+    VideoLoad(select=2, flag=True)
     
 
 

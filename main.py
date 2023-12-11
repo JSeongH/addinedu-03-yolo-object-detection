@@ -58,7 +58,7 @@ class VideoGui(QMainWindow, gui_path):
 
         self.videoOn = False
         self.camOn = False
-        self.camNum = 0
+        self.camNum = 2
 
         # WebCam On / Off
         self.btnCam.clicked.connect(self.open_cam)

@@ -3,6 +3,7 @@ import cv2
 
 
 
+
 class Yolov8Model():
     # 해당 모듈을 사용하기 위해서는 OpenCV의 frame과 yolov8 model, classes를 받아야 한다.
     def __init__(self, model, classes):
@@ -43,12 +44,14 @@ class Yolov8Model():
             color = self.bgr_palette[label]
 
 
-
             cv2.rectangle(frame, (xmin, ymin), (xmax, ymax), color, 2)
             cv2.putText(frame, self.classes[label]+' '+str(round(confidence, 2)) + '%', (xmin, ymin), cv2.FONT_ITALIC, 1, (0, 0, 0), 2)
+
+            return xmin, ymin, xmax, ymax
             
         except:
             pass
+
 
 
 
