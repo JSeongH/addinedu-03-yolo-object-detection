@@ -19,7 +19,8 @@ with open("train/classes.txt", 'r') as f:
 
 classes = file.split('\n')
 
-model = YOLO('train/runs/detect/train6/weights/best.pt')  # 학습 모델 불러오기
+# model = YOLO('train/runs/detect/train6/weights/best.pt')  # 학습 모델 불러오기
+model = YOLO('../Downloads/daejeon2_model.pt')
 
 CONFIDENCE_THRESHOLD = 0.6  # 최소 정확도
 
