@@ -100,8 +100,6 @@ class VideoGui(QMainWindow, gui_path):
             # 비디오를 멈추고 다시 재생할 수 있도록 개선 필요
             pixmap_video(self, self.filename)
 
-            
-
         
         else:
             print("파일을 열 수 없습니다.")
