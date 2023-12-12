@@ -9,7 +9,7 @@ class Yolov8Model():
     def __init__(self, model, classes):
         self.model = model
         self.classes = classes
-        self.CONFIDENCE_THRESHOLD = 0.6
+        self.CONFIDENCE_THRESHOLD = 0.8
         self.white = (255, 255, 255)
         self.bgr_palette = []
         self.convert_color_palette_to_bgr()

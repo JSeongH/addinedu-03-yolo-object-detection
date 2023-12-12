@@ -31,40 +31,38 @@ class VideoLoad:
         # FPS 계산을 위한 이전 시간
         previous_time = 0
 
-        try:
-            while True:
-                # FPS 계산을 위한 현재 시간
-                current_time = time.time()
+        
+        while True:
+            # FPS 계산을 위한 현재 시간
+            current_time = time.time()
 
-                ret, frame = self.capture.read()
+            ret, frame = self.capture.read()
 
-                if not ret:
-                    break
+            if not ret:
+                break
 
-                resize_frame = imutils.resize(frame, width=self.video_width, height=self.video_height)
+            resize_frame = imutils.resize(frame, width=self.video_width, height=self.video_height)
 
-                # Object Detection 시작
-                if self.flag == True:
-                    model, classes = load_yolov8_model()
-                    
-                    # 매개변수 : Yolov8모델 / 분류 객체
-                    yolo_model = Yolov8Model(model, classes)
-                    yolo_model.detect_model(resize_frame)
-
-
-                # FPS 계산
-                diff_time = current_time - previous_time
-                fps = round(1 / diff_time, 1)
-                previous_time = current_time
-
-                cv2.putText(resize_frame, "FPS : " + str(fps), (50, 50), cv2.FONT_HERSHEY_COMPLEX, 1, (0, 255, 0))
-                cv2.imshow("Video", resize_frame)
+            # Object Detection 시작
+            if self.flag == True:
+                model, classes = load_yolov8_model()
                 
+                # 매개변수 : Yolov8모델 / 분류 객체
+                yolo_model = Yolov8Model(model, classes)
+                yolo_model.detect_model(resize_frame)
 
-                if cv2.waitKey(1) == ord("q"):
-                    break
-        except:
-            pass
+
+            # FPS 계산
+            diff_time = current_time - previous_time
+            fps = round(1 / diff_time, 1)
+            previous_time = current_time
+
+            cv2.putText(resize_frame, "FPS : " + str(fps), (50, 50), cv2.FONT_HERSHEY_COMPLEX, 1, (0, 255, 0))
+            cv2.imshow("Video", resize_frame)
+            
+
+            if cv2.waitKey(1) == ord("q"):
+                break
 
     
         self.capture.release()
@@ -76,56 +74,58 @@ class VideoLoad:
 def pixmap_video(self, video, flag=True, detect_flag=False):
     self.visualText_in.clear()
     self.visualText_out.clear()
+    count = 1
 
-    capture = cv2.VideoCapture(video)
+    if count == 1:
+        capture = cv2.VideoCapture(video)
+        count += 1
+
+    if not capture.isOpened():
+        return self.visualText_out.setText("연결 환경을 확인해주세요.")
+
 
     frame_rate = 20
     previous_time = 0
 
-    if not capture.isOpened():
-        return self.visualText_out.setText("연결 환경을 확인해주세요.")
     
-    try:
-        while True:
-            current_time = time.time()
+    while True:
+        current_time = time.time()
 
-            ret, frame = capture.read()
-            if not ret:
-                self.visualText_out.setText("영상을 종료하였습니다.")
-                break
+        ret, frame = capture.read()
 
-            resize_frame = imutils.resize(frame, width=self.display_width, height=self.display_height)
-            resize_frame = cv2.cvtColor(resize_frame, cv2.COLOR_BGR2RGB)
-
-            # Object Detection 시작
-            if detect_flag == True:
-                model, classes = load_yolov8_model()
-                
-                # 매개변수 : Yolov8모델 / 분류 객체
-                yolo_model = Yolov8Model(model, classes)
-                yolo_model.detect_model(resize_frame)
-
-            # FPS 계산
-            diff_time = current_time - previous_time
-            fps = round(1 / diff_time, 1)
-            previous_time = current_time
+        if not ret or flag == False:
+            self.visualText_out.setText("영상을 종료하였습니다.")
+            break
 
 
-            height, width, channel = resize_frame.shape
-            resize_frame = QImage(resize_frame, width, height, width * channel, QImage.Format_RGB888)
-            self.videoDisplay.setPixmap(self.pixmap.fromImage(resize_frame))
+        resize_frame = imutils.resize(frame, width=self.display_width, height=self.display_height)
+        resize_frame = cv2.cvtColor(resize_frame, cv2.COLOR_BGR2RGB)
+
+        # Object Detection 시작
+        if detect_flag == True:
+            model, classes = load_yolov8_model()
             
-            if flag == False:
-                break
+            # 매개변수 : Yolov8모델 / 분류 객체
+            yolo_model = Yolov8Model(model, classes)
+            yolo_model.detect_model(resize_frame)
 
-            QApplication.processEvents()
-            time.sleep(1 / frame_rate)
-    except:
-        pass
+        # FPS 계산
+        diff_time = current_time - previous_time
+        fps = round(1 / diff_time, 1)
+        previous_time = current_time
 
+
+        height, width, channel = resize_frame.shape
+        resize_frame = QImage(resize_frame, width, height, width * channel, QImage.Format_RGB888)
+        self.videoDisplay.setPixmap(self.pixmap.fromImage(resize_frame))
+        
+    
+        QApplication.processEvents()
+        time.sleep(1 / frame_rate)
 
     capture.release()
     cv2.destroyAllWindows()
+
 
 
 

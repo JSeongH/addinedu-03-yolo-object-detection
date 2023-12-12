@@ -14,7 +14,7 @@ from Loading_Image import pixmap_image
 from Loading_Video import pixmap_video
 
 
-gui_path = uic.loadUiType("../Object-Detection-for-real-driving/VideoGui/Object_Detection_Gui.ui")[0]
+gui_path = uic.loadUiType("Object_Detection_Gui.ui")[0]
 
 # 허용하는 확장자
 image_extension = ["jpg", "png", "jpeg"]
@@ -58,7 +58,7 @@ class VideoGui(QMainWindow, gui_path):
 
         self.videoOn = False
         self.camOn = False
-        self.camNum = 2
+        self.camNum = 0
 
         # WebCam On / Off
         self.btnCam.clicked.connect(self.open_cam)
@@ -121,7 +121,7 @@ class VideoGui(QMainWindow, gui_path):
             self.btnRecord.show()
             self.visualText_out.clear()
 
-            pixmap_video(self, self.camNum, self.camOn)
+            pixmap_video(self, self.camNum, flag=self.camOn)
 
         
         else:
@@ -131,7 +131,7 @@ class VideoGui(QMainWindow, gui_path):
             self.btnRecord.hide()
             self.visualText_out.clear()
 
-            pixmap_video(self, self.camNum, self.camOn)
+            pixmap_video(self, self.camNum, flag=self.camOn)
 
 
 
