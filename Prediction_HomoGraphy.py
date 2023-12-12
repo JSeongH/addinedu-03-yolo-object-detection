@@ -32,33 +32,24 @@ class HomoGraphy:
         self.PLT_VIEW = PLT
         self.visualize = visual
         self.flag = flag
+        self.width = 1024
+        self.height = 768
 
 
         # 여기서는 cm
-        camera_height = -16.5
+        self.camera_height = -10.0
 
-        # point lists to find homography
-        self.img_points = np.array([
-                            [170, 426], # bottom left
-                            [459, 426], # bottom right
-                            [193, 409], # second left
-                            [433, 409], # second right
-                            [206, 380], # third left
-                            [416, 380], # third right
-                            [216, 366], # top left
-                            [403, 366], # top right
-                            ], dtype=np.float32)
         
     
         self.obj_points = np.array([
-                            [camera_height, 00.0, 00.0], # bottom left
-                            [camera_height, 25.0, 00.0], # bottom right
-                            [camera_height, 00.0, 10.0], # second left
-                            [camera_height, 25.0, 10.0], # second right
-                            [camera_height, 00.0, 20.0], # third left
-                            [camera_height, 25.0, 20.0], # third right
-                            [camera_height, 00.0, 30.0], # top left
-                            [camera_height, 25.0, 30.0], # top right
+                            [self.camera_height, 00.0, 00.0], # bottom left
+                            [self.camera_height, 25.0, 00.0], # bottom right
+                            # [self.camera_height, 00.0, 10.0], # second left
+                            # [self.camera_height, 25.0, 10.0], # second right
+                            # [self.camera_height, 00.0, 20.0], # third left
+                            # [self.camera_height, 25.0, 20.0], # third right
+                            [self.camera_height, 00.0, 30.0], # top left
+                            [self.camera_height, 25.0, 30.0], # top right
                             ], dtype=np.float32)
 
 
@@ -71,22 +62,23 @@ class HomoGraphy:
 
 
     def start_video(self):
+        global xmin, ymin, xmax, ymax
+
         previous_time = 0
 
-        try:
-            while True:
-                current_time = time.time()
 
-                ret, frame = self.capture.read()
+        while True:
+            current_time = time.time()
 
-                if not ret:
-                    print("비디오를 읽어들일 수 없습니다.")
-                    break
-
-                self.resize_frame = imutils.resize(frame, width=self.display_width, height=self.display_height)
-                self.resize_frame = cv2.cvtColor(self.resize_frame, cv2.COLOR_BGR2RGB)
-
-                
+            ret, frame = self.capture.read()
+            
+            if not ret:
+                print("비디오를 읽어들일 수 없습니다.")
+                break
+            
+            self.resize_frame = imutils.resize(frame, width=self.width, height=self.height)
+            
+            try:
                 if self.flag == True:
                     model, classes = load_yolov8_model()
                     
@@ -94,27 +86,38 @@ class HomoGraphy:
                     yolo_model = Yolov8Model(model, classes)
                     xmin, ymin, xmax, ymax = yolo_model.detect_model(self.resize_frame)
 
-                    print(xmin, ymin, xmax, ymax)
-    
+                    self.img_points = np.array([[xmin, ymin],  # Top Left
+                                                [xmax, ymin],  # Top Right
+                                                [xmin, ymax],  # Bottom Left
+                                                [xmax, ymax],  # Bottom Right
+                                                ])
+                    
+
+                    
+                    yolo_width = (xmax - xmin)
+                    yolo_height = (ymax - ymin)
+
+                    self.bbox_point = np.array([yolo_width, yolo_height, self.camera_height], dtype=np.float32)
 
 
                 # 거리측정
                 self.predict_homo()
 
-                
-                # FPS 계산
-                diff_time = current_time - previous_time
-                fps = round(1 / diff_time, 1)
-                previous_time = current_time
+            except:
+                pass
 
-                cv2.putText(self.resize_frame, "FPS : " + str(fps), (50, 50), cv2.FONT_HERSHEY_COMPLEX, 1, (0, 255, 0))
-                cv2.imshow("Video", self.resize_frame)
+            
+            # FPS 계산
+            diff_time = current_time - previous_time
+            fps = round(1 / diff_time, 1)
+            previous_time = current_time
 
-                if cv2.waitKey(1) == ord("q"):
-                    break
+            cv2.putText(self.resize_frame, "FPS : " + str(fps), (50, 50), cv2.FONT_HERSHEY_COMPLEX, 1, (0, 255, 0))
+            cv2.imshow("Video", self.resize_frame)
 
-        except:
-            pass
+            if cv2.waitKey(1) == ord("q"):
+                break
+
 
         self.capture.release()
         cv2.destroyAllWindows()
@@ -123,19 +126,21 @@ class HomoGraphy:
 
     def predict_homo(self):
         homography = get_perspecitve_transform("./calibration.json", self.resize_frame, self.img_points, self.obj_points)
-        
+
         # distance inference
-        estimation = np.dot(homography, bbox_point)
+        estimation = np.dot(homography, self.bbox_point)
+
         x, y, z = estimation[0], estimation[1], estimation[2]
-        distance = math.sqrt(x**2 + y**2 + z**2) 
+        distance = math.sqrt(x**2 + y**2 + z**2)
 
         # visualize
-        cv2.rectangle(self.resize_frame, (top_left), (bottom_right), (255,255,0), 2)
-        cv2.putText(self.resize_frame, "distance : "+str(round(distance,2)) + "cm", top_left, 2, 0.5, (10,250,10),1)
+        center_point = ((xmax + xmin) // 2, (ymax + ymin) // 2)
+        print(center_point)
+        cv2.rectangle(self.resize_frame, (xmin, ymin), (xmax, ymax), (255,255,0), 2)
+        cv2.putText(self.resize_frame, "distance : "+str(round(distance / 100, 2)) + "m", (center_point[0], center_point[1]), 2, 0.5, (10,250,10),1)
         cv2.imshow("Video", self.resize_frame)
-    
+ 
 
-        print(f"distance {round(distance, 2)}cm")   
         
 
 
