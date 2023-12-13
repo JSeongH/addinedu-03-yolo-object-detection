@@ -14,7 +14,7 @@ from Loading_Image import pixmap_image
 from Loading_Video import pixmap_video
 
 
-gui_path = uic.loadUiType("Object_Detection_Gui.ui")[0]
+gui_path = uic.loadUiType("GUIver_sohee.ui")[0]
 
 # 허용하는 확장자
 image_extension = ["jpg", "png", "jpeg"]
@@ -47,7 +47,6 @@ class VideoGui(QMainWindow, gui_path):
 
         # 처음 UI를 실행할 때 필요치 않아 숨기는 기능들
         self.boxObjectDetection.hide()
-        self.boxVideoProcessing.hide()
         self.videoPlay.hide()
         self.selectDetection.hide()
         self.btnRecord.hide()
@@ -193,13 +192,11 @@ class VideoGui(QMainWindow, gui_path):
         if self.setting == False:
             self.setting = True
             self.boxObjectDetection.show()
-            self.boxVideoProcessing.show()
             self.selectDetection.hide()
 
         else:
             self.setting = False
             self.boxObjectDetection.hide()
-            self.boxVideoProcessing.hide()
 
 
 
@@ -208,14 +205,14 @@ class VideoGui(QMainWindow, gui_path):
 
             if self.detect_use == False:
                 self.detect_use = True
-                self.btnDetection.setText("On")
+                self.btnDetection.setText("(•ิ_•ิ\)")
                 self.selectDetection.show()
 
                 pixmap_video(self, self.filename, detect_flag=True)
 
             else:
                 self.detect_use = False
-                self.btnDetection.setText("Off")
+                self.btnDetection.setText("(-ิ_-ิ)")
                 self.selectDetection.hide()
 
                 pixmap_video(self, self.filename, detect_flag=False)
