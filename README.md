@@ -11,6 +11,16 @@
 <br>
 
 **반드시 위의 순서대로 해주시기 바랍니다. 안그러면 다음과 같이 에러가 날 수 있습니다.**
+![Screenshot from 2023-12-13 10-03-34](https://github.com/addinedu-ros-3rd/deeplearning-repo-2/assets/91608731/dcd10f26-0665-460c-b554-b85effea1383)
+
+### - 저희 프로그램은 CUDA 11.8버전을 사용합니다. requirements.txt를 먼저 실행할 경우 torch가 12.1버전으로 설치가 되어 버전 오류로 충돌이 납니다. 그럴 경우 기존 torch를 삭제하고 `pip uninstall torch torchvision` torch 11.8 버전으로 다시 깔아주면 됩니다.
+
+
+![Screenshot from 2023-12-13 10-14-14](https://github.com/addinedu-ros-3rd/deeplearning-repo-2/assets/91608731/1ca08b4b-321d-4cc5-b569-ab95818d93f6)
+
+### - Opencv와 PyQt5간 오류로 `pip install opencv-python-headless`를 설치하여 해결할 수 있습니다. 만약 headless를 먼저 설치하셨다면 다시 삭제하시고 재설치 해주시기 바랍니다.
+
+
 
 # 시스템 구성도
 
