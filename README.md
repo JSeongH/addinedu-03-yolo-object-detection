@@ -22,6 +22,11 @@
  - Opencv와 PyQt5간 오류로 `pip install opencv-python-headless`를 설치하여 해결할 수 있습니다. 만약 headless를 먼저 설치하셨다면 다시 삭제하시고 재설치 해주시기 바랍니다.
 
 
+![Screenshot from 2023-12-13 14-03-30](https://github.com/addinedu-ros-3rd/deeplearning-repo-2/assets/91608731/89c49469-2656-4220-bc52-b5510187295b)
+
+ - 위 오류가 발생하면 opencv dependency 문제가 발생하면 `pip uninstall opencv-python-headless` 하고 터미널을 재부팅한 후 실행시키면 문제없이 돌아간다. (headless 설치하고 삭제해도 2번의 문제가 재발하지 않았다.)
+
+
 
 # 시스템 구성도
 
