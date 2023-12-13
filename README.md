@@ -1,6 +1,34 @@
 # deeplearning-repo-2
 
-# 시스템 구상도
+# 시연
+
+# 환경 설정
+**중요** Opencv와 PyQt5, torch가 충돌이 잘 일어나는 거 같습니다. 반드시 가상환경에서만 설정해 주세요. <br>
+<br>
+   1. PyTorch설치 (CUDA 11.8) : `pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118` <br>
+   2. `pip install -r requriements.txt` <br>
+   3. `pip install opencv-python-headless` <br>
+<br>
+
+**반드시 위의 순서대로 해주시기 바랍니다. 안그러면 다음과 같이 에러가 날 수 있습니다.** <br>
+
+![Screenshot from 2023-12-13 12-00-36](https://github.com/addinedu-ros-3rd/deeplearning-repo-2/assets/91608731/8365fc9d-d331-40de-9107-8bb5ad20af6b)
+
+ - 저희 프로그램은 CUDA 11.8버전을 사용합니다. requirements.txt를 먼저 실행할 경우 torch가 12.1버전으로 설치가 되어 버전 오류로 충돌이 납니다. 그럴 경우 기존 torch를 삭제하고 `pip uninstall torch torchvision` torch 11.8 버전으로 다시 깔아주면 됩니다. <br>
+
+
+![Screenshot from 2023-12-13 10-14-14](https://github.com/addinedu-ros-3rd/deeplearning-repo-2/assets/91608731/1ca08b4b-321d-4cc5-b569-ab95818d93f6)
+
+ - Opencv와 PyQt5간 오류로 `pip install opencv-python-headless`를 설치하여 해결할 수 있습니다. 만약 headless를 먼저 설치하셨다면 다시 삭제하시고 재설치 해주시기 바랍니다.
+
+
+![Screenshot from 2023-12-13 14-03-30](https://github.com/addinedu-ros-3rd/deeplearning-repo-2/assets/91608731/89c49469-2656-4220-bc52-b5510187295b)
+
+ - 위 오류가 발생하면 opencv dependency 문제가 발생하면 `pip uninstall opencv-python-headless` 하고 터미널을 재부팅한 후 실행시키면 문제없이 돌아갑니다. (headless 설치하고 삭제해도 2번의 문제가 재발하지 않았습니다.)
+
+
+
+# 시스템 구성도
 
 # 협업툴
 
