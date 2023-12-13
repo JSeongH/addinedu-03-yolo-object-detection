@@ -1,6 +1,18 @@
 # deeplearning-repo-2
 
-# 시스템 구상도
+# 시연
+
+# 환경 설정
+**중요** Opencv와 PyQt5, torch가 충돌이 잘 일어나는 거 같습니다. 반드시 가상환경에서만 설정해 주세요. <br>
+<br>
+   1. PyTorch설치 (CUDA 11.8) : `pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118` <br>
+   2. `pip install -r requriements.txt` <br>
+   3. `pip install opencv-python-headless` <br>
+<br>
+
+**반드시 위의 순서대로 해주시기 바랍니다. 안그러면 다음과 같이 에러가 날 수 있습니다.**
+
+# 시스템 구성도
 
 # 협업툴
 
