@@ -91,14 +91,19 @@ class VideoGui(QMainWindow, gui_path):
         extension = self.filename.split("/")[-1].split(".")[-1]
 
         if extension in image_extension:
-            pixmap_image(self, self.filename)
             self.same_image_save_count = 0
+            self.videoPlay.hide()
+
+            pixmap_image(self, self.filename)
+            
                     
 
         elif extension in video_extension:
             self.videoOn = True
+            self.videoPlay.show()
             # 비디오를 멈추고 다시 재생할 수 있도록 개선 필요
             pixmap_video(self, self.filename)
+            
 
         
         else:
@@ -116,6 +121,7 @@ class VideoGui(QMainWindow, gui_path):
             self.camOn = True
             self.btnCam.setText("Cam ON")
             self.btnLoad.hide()
+            self.videoPlay.hide()
             self.btnRecord.show()
             self.visualText_out.clear()
 

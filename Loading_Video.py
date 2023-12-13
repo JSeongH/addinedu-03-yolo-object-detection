@@ -4,9 +4,10 @@ import time
 from ultralytics import YOLO
 from PyQt5.QtGui import QImage
 from PyQt5.QtWidgets import QApplication
-from threading import Thread
+
 
 from YOLOv8 import Yolov8Model
+from Prediction_HomoGraphy import HomoGraphy
 
 
 
@@ -132,13 +133,13 @@ def pixmap_video(self, video, flag=True, detect_flag=False):
 
 def load_yolov8_model():
     # Yolov8 모델 경로
-    with open("../deeplearning-repo-2/train/classes.txt", 'r') as f:
+    with open("classes.txt", 'r') as f:
         file = f.read()
 
     classes = file.split('\n')
 
     # Yolov8 모델 경로
-    model = YOLO('../deeplearning-repo-2/train/runs/detect/train6/weights/best.pt')
+    model = YOLO('best.pt')
 
     return model, classes
 

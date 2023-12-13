@@ -125,7 +125,7 @@ class HomoGraphy:
 
 
     def predict_homo(self):
-        homography = get_perspecitve_transform("./calibration.json", self.resize_frame, self.img_points, self.obj_points)
+        homography = self.get_perspecitve_transform("./calibration.json", self.resize_frame, self.img_points, self.obj_points)
 
         # distance inference
         estimation = np.dot(homography, self.bbox_point)
@@ -144,75 +144,75 @@ class HomoGraphy:
         
 
 
-def get_perspecitve_transform(calib_path, img, img_points, obj_points, PLT_VIEW=False, visualize=False):
-    """
-    Args
-    ===
-    * calib_path (str) : calibration result json file path
-    * img (np.ndarray) : sample image
-    * img_points (np.ndarray) : sample image points to use homography function
-    * obj_points (np.ndarray) : sample object points to use homography function
-    * PLT_VIEW (bool) : whether show the undistort image
-    * visualize (bool) : check pairs of points
+    def get_perspecitve_transform(self, calib_path, img, img_points, obj_points, PLT_VIEW=False, visualize=False):
+        """
+        Args
+        ===
+        * calib_path (str) : calibration result json file path
+        * img (np.ndarray) : sample image
+        * img_points (np.ndarray) : sample image points to use homography function
+        * obj_points (np.ndarray) : sample object points to use homography function
+        * PLT_VIEW (bool) : whether show the undistort image
+        * visualize (bool) : check pairs of points
 
-    Returns
-    ===
-    homography (np.ndarray) : perspective transform matrix
-    """
+        Returns
+        ===
+        homography (np.ndarray) : perspective transform matrix
+        """
 
-    # step 2. intrinsic, distort coefficients information
-    calibration_jsonfile_path = os.path.join(calib_path)
+        # step 2. intrinsic, distort coefficients information
+        calibration_jsonfile_path = os.path.join(calib_path)
 
-    with open(calibration_jsonfile_path, 'r') as calibration_file:
-        calibration_info = json.load(calibration_file)
+        with open(calibration_jsonfile_path, 'r') as calibration_file:
+            calibration_info = json.load(calibration_file)
 
-        intrinsic = calibration_info['intrinsic']
-        fx, fy = round(intrinsic['fx'], 5), round(intrinsic['fy'], 5)
-        cx, cy = round(intrinsic['cx'], 5), round(intrinsic['cy'], 5)
+            intrinsic = calibration_info['intrinsic']
+            fx, fy = round(intrinsic['fx'], 5), round(intrinsic['fy'], 5)
+            cx, cy = round(intrinsic['cx'], 5), round(intrinsic['cy'], 5)
 
-        camera_matrix = np.array([
-                                [fx,      0.00000,      cx],
-                                [0.00000,      fy,      cy],
-                                [0.00000, 0.00000, 1.00000],
-                                ], dtype=np.float64)
-        
-        dist_coeff = np.array([calibration_info['extrinsic']['distortion_coff']],
-                                dtype=np.float64)
+            camera_matrix = np.array([
+                                    [fx,      0.00000,      cx],
+                                    [0.00000,      fy,      cy],
+                                    [0.00000, 0.00000, 1.00000],
+                                    ], dtype=np.float64)
+            
+            dist_coeff = np.array([calibration_info['extrinsic']['distortion_coff']],
+                                    dtype=np.float64)
 
-    # step 3. undistort
-    mapx, mapy = cv2.initUndistortRectifyMap(camera_matrix, dist_coeff, None, None, (img.shape[1], img.shape[0]), 5)
-    undistort_img = cv2.remap(img, mapx, mapy, cv2.INTER_LINEAR)
+        # step 3. undistort
+        mapx, mapy = cv2.initUndistortRectifyMap(camera_matrix, dist_coeff, None, None, (img.shape[1], img.shape[0]), 5)
+        undistort_img = cv2.remap(img, mapx, mapy, cv2.INTER_LINEAR)
 
-    # show undistort image
-    if PLT_VIEW:
-        # both_img = cv2.hconcat([undistort_img, img])
-        plt_img = cv2.cvtColor(undistort_img, cv2.COLOR_BGR2RGB)
-        plt.imshow(plt_img)
-        plt.show()
+        # show undistort image
+        if PLT_VIEW:
+            # both_img = cv2.hconcat([undistort_img, img])
+            plt_img = cv2.cvtColor(undistort_img, cv2.COLOR_BGR2RGB)
+            plt.imshow(plt_img)
+            plt.show()
 
-    obj_points = obj_points / obj_points[0,0]
-    homo_obj_points = cv2.hconcat([obj_points[:,1], obj_points[:,2], obj_points[:,0]])
-    homo_obj_points[:,1] = 0 - homo_obj_points[:,1]
+        obj_points = obj_points / obj_points[0,0]
+        homo_obj_points = cv2.hconcat([obj_points[:,1], obj_points[:,2], obj_points[:,0]])
+        homo_obj_points[:,1] = 0 - homo_obj_points[:,1]
 
-    if visualize:
-        # get rotation , translation vector using obj points and img points
-        _, rvec, tvec = cv2.solvePnP(obj_points, img_points, camera_matrix, distCoeffs=None, useExtrinsicGuess=True, flags=cv2.SOLVEPNP_EPNP)
-        undistort_img = cv2.drawFrameAxes(undistort_img, camera_matrix, distCoeffs=dist_coeff, rvec=rvec, tvec=tvec, length=2, thickness=5)
+        if visualize:
+            # get rotation , translation vector using obj points and img points
+            _, rvec, tvec = cv2.solvePnP(obj_points, img_points, camera_matrix, distCoeffs=None, useExtrinsicGuess=True, flags=cv2.SOLVEPNP_EPNP)
+            undistort_img = cv2.drawFrameAxes(undistort_img, camera_matrix, distCoeffs=dist_coeff, rvec=rvec, tvec=tvec, length=2, thickness=5)
 
-        # image points, object points 의 pair 쌍이 맞는지 재투영을 통해 확인
-        proj_image_points, _ = cv2.projectPoints(obj_points, rvec, tvec, camera_matrix, None)
-        for proj_image_point, img_point in zip(proj_image_points, img_points):
-            print(img_point, proj_image_point)
+            # image points, object points 의 pair 쌍이 맞는지 재투영을 통해 확인
+            proj_image_points, _ = cv2.projectPoints(obj_points, rvec, tvec, camera_matrix, None)
+            for proj_image_point, img_point in zip(proj_image_points, img_points):
+                print(img_point, proj_image_point)
 
-        # 카메라 축 확인
-        img = cv2.cvtColor(undistort_img, cv2.COLOR_BGR2RGB)
-        plt.imshow(img)
-        plt.show()
+            # 카메라 축 확인
+            img = cv2.cvtColor(undistort_img, cv2.COLOR_BGR2RGB)
+            plt.imshow(img)
+            plt.show()
 
-    # Finds a perspective transformation between two planes.
-    homography, _ = cv2.findHomography(img_points, homo_obj_points)
+        # Finds a perspective transformation between two planes.
+        homography, _ = cv2.findHomography(img_points, homo_obj_points)
 
-    return homography
+        return homography
 
 
 
@@ -231,8 +231,38 @@ def load_yolov8_model():
 
 
 
+
+def predict_distance(image, xmin, ymin, xmax, ymax):
+    camera_height = -10.0
+
+    img_points = np.array([[xmin, ymin],  # Top Left
+                          [xmax, ymin],  # Top Right
+                          [xmin, ymax],  # Bottom Left
+                          [xmax, ymax],  # Bottom Right
+                          ])
+
+    obj_points = np.array([
+                            [camera_height, 00.0, 00.0], # bottom left
+                            [camera_height, 25.0, 00.0], # bottom right
+                            [camera_height, 00.0, 30.0], # top left
+                            [camera_height, 25.0, 30.0], # top right
+                            ], dtype=np.float32)
+
+
+    yolo_width = (xmax - xmin)
+    yolo_height = (ymax - ymin)
+
+    bbox_point = np.array([yolo_width, yolo_height, camera_height], dtype=np.float32)
+
+    homography = get_perspecitve_transform("./calibration.json", image, img_points, obj_points)
+
+
+
+
+
+
 def main():
-    video_path = 0
+    video_path = 2
 
     # 매개변수 : 비디오 경로, PLT, visual, yolov8_flag
     HomoGraphy(video_path, flag=True)
