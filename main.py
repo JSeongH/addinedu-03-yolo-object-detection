@@ -10,7 +10,7 @@ import time
 import sys
 import cv2
 import os
-
+from PyQt5.QtMultimedia import QMediaContent, QMediaPlayer
 from Loading_Image import pixmap_image
 from Loading_Video import PlayVideo
 
@@ -29,7 +29,6 @@ class VideoGui(QMainWindow, gui_path):
         self.setupUi(self)
         self.setWindowTitle("Team2 달려갔서영 - Object Detection for Real Driving")
 
-
         # videoDisplay에 이미지, 영상을 불러오기 위한 설정
         self.pixmap = QPixmap(self.videoDisplay.pixmap())
         self.videoDisplay.setPixmap(self.pixmap)
@@ -37,6 +36,9 @@ class VideoGui(QMainWindow, gui_path):
         self.display_width = self.videoDisplay.width()
         self.display_height = self.videoDisplay.height()
 
+        # videoPlayer 초기화
+        self.videoPlayer = QMediaPlayer(self)
+        # self.videoPlayer.setVideoOutput(self.videoDisplay)
 
         self.detect_use = False
 
@@ -66,8 +68,8 @@ class VideoGui(QMainWindow, gui_path):
         # 객체 인식 시작
         self.btnDetection.clicked.connect(self.start_detection)
 
-
-
+        self.btnPlay.clicked.connect(self.play)
+        
     def load_to_file(self):
         """
         self.default_filepath로 설정된 경로에 있는 폴더의  모든 확장자를 띄움
@@ -84,29 +86,18 @@ class VideoGui(QMainWindow, gui_path):
             self.videoPlay.hide()
 
             pixmap_image(self, self.filename)
-                
+            
+                    
+
         elif extension in video_extension:
             self.videoPlay.show()
-
             self.playvideo = PlayVideo(self, self.filename)
             self.play = self.playvideo.play_local_video()
-    
+            
+
+        
         else:
             print("파일을 열 수 없습니다.")
-
-   
-   
-    # 비디오 영상 play/stop
-    def lets_play(self):
-        if self.videoOn == False:
-            self.videoOn = True
-            self.btnPlay.setText("Pause")
-            self.playvideo.play()
-
-        else:
-            self.videoOn = False
-            self.btnPlay.setText("▶")
-            self.playvideo.stop()
 
 
 
@@ -133,6 +124,8 @@ class VideoGui(QMainWindow, gui_path):
             self.btnLoad.show()
             self.btnRecord.hide()
             self.visualText_out.clear()
+
+            self.videoDisplay.clear()
 
             pixmap_video(self, self.camNum, flag=self.camOn)
 
@@ -182,7 +175,6 @@ class VideoGui(QMainWindow, gui_path):
     def clear_to_display(self):
         # Text 창도 Display도 깨끗하게
         self.videoDisplay.clear()
-        self.visualText_in.clear()
         self.visualText_out.clear()
 
 
@@ -224,6 +216,7 @@ class VideoGui(QMainWindow, gui_path):
 if __name__ == "__main__":
     app = QApplication(sys.argv)    
     opencv_gui = VideoGui()
+    opencv_gui.resize(1220,700)
     opencv_gui.show()
 
     sys.exit(app.exec_())

@@ -11,8 +11,6 @@ from PyQt5.QtMultimediaWidgets import QVideoWidget
 from YOLOv8 import Yolov8Model
 from Prediction_HomoGraphy import HomoGraphy
 
-
-
 class VideoLoad:
 
     def __init__(self, select=2, width=1024, height=768, flag=False):
@@ -34,7 +32,6 @@ class VideoLoad:
         # FPS 계산을 위한 이전 시간
         previous_time = 0
 
-        
         while True:
             # FPS 계산을 위한 현재 시간
             current_time = time.time()
@@ -70,8 +67,6 @@ class VideoLoad:
     
         self.capture.release()
         cv2.destroyAllWindows()
-
-
 
 
 
@@ -139,7 +134,6 @@ class PlayVideo:
         timer.timeout.connect(self.update_frame)
         self.timer.start(30)  # 30ms마다 프레임 업데이트
             
-        
         
         current_time = time.time()
         resize_frame = imutils.resize(frame, width=self.display_width, height=self.display_height)

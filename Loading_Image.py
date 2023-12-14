@@ -34,7 +34,6 @@ class ImageLoad:
 
 # PyQt5로 열기
 def pixmap_image(self, image):
-    self.visualText_in.clear()
     self.visualText_out.clear()
 
     
