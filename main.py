@@ -9,9 +9,10 @@ import imutils
 import time
 import sys
 import cv2
+import os
 
 from Loading_Image import pixmap_image
-from Loading_Video import pixmap_video
+from Loading_Video import PlayVideo
 
 
 gui_path = uic.loadUiType("GUIver_sohee.ui")[0]
@@ -37,42 +38,30 @@ class VideoGui(QMainWindow, gui_path):
         self.display_height = self.videoDisplay.height()
 
 
-        # 기본 경로
-        self.default_filepath = "../Object-Detection-for-real-driving/data/"
-        self.savePath.setText(self.default_filepath)
-
-        
-        self.setting = False
         self.detect_use = False
 
         # 처음 UI를 실행할 때 필요치 않아 숨기는 기능들
-        self.boxObjectDetection.hide()
         self.videoPlay.hide()
-        self.selectDetection.hide()
-        self.btnRecord.hide()
 
 
         # 내 컴퓨터에서 이미지 혹은 영상 불러오기
         self.btnLoad.clicked.connect(self.load_to_file)
 
+
+        # 비디오 제어
+        self.btnPlay.clicked.connect(self.lets_play)
+
+
+        # 비디오 혹은 WebCam
         self.videoOn = False
         self.camOn = False
+        # Webcam 번호
         self.camNum = 0
+
 
         # WebCam On / Off
         self.btnCam.clicked.connect(self.open_cam)
 
-
-        # 이미지 저장
-        self.btnSave.clicked.connect(self.save_to_file)
-
-
-        # display화면 비우기
-        self.btnClear.clicked.connect(self.clear_to_display)
-
-
-        # 이미지 혹은 비디오 설정
-        self.btnSetting.clicked.connect(self.option_setting)
 
         # 객체 인식 시작
         self.btnDetection.clicked.connect(self.start_detection)
@@ -86,27 +75,38 @@ class VideoGui(QMainWindow, gui_path):
         인자 : video_gui, file 경로
         """
 
-        self.filename, _ = QFileDialog.getOpenFileName(self, "My Gallery", self.default_filepath, "*.*")
+        self.filename, _ = QFileDialog.getOpenFileName(self, "My Gallery", os.getcwd(), "*.*")
         extension = self.filename.split("/")[-1].split(".")[-1]
 
         if extension in image_extension:
+            # 같은 이미지를 저장할 경우 카운트
             self.same_image_save_count = 0
             self.videoPlay.hide()
 
             pixmap_image(self, self.filename)
-            
-                    
-
+                
         elif extension in video_extension:
-            self.videoOn = True
             self.videoPlay.show()
-            # 비디오를 멈추고 다시 재생할 수 있도록 개선 필요
-            pixmap_video(self, self.filename)
-            
 
-        
+            self.playvideo = PlayVideo(self, self.filename)
+            self.play = self.playvideo.play_local_video()
+    
         else:
             print("파일을 열 수 없습니다.")
+
+   
+   
+    # 비디오 영상 play/stop
+    def lets_play(self):
+        if self.videoOn == False:
+            self.videoOn = True
+            self.btnPlay.setText("Pause")
+            self.playvideo.play()
+
+        else:
+            self.videoOn = False
+            self.btnPlay.setText("▶")
+            self.playvideo.stop()
 
 
 
