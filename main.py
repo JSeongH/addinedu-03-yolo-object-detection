@@ -9,6 +9,7 @@ import imutils
 import time
 import sys
 import cv2
+from PyQt5.QtMultimedia import QMediaContent, QMediaPlayer
 
 from Loading_Image import pixmap_image
 from Loading_Video import pixmap_video
@@ -28,7 +29,6 @@ class VideoGui(QMainWindow, gui_path):
         self.setupUi(self)
         self.setWindowTitle("Team2 달려갔서영 - Object Detection for Real Driving")
 
-
         # videoDisplay에 이미지, 영상을 불러오기 위한 설정
         self.pixmap = QPixmap(self.videoDisplay.pixmap())
         self.videoDisplay.setPixmap(self.pixmap)
@@ -36,12 +36,14 @@ class VideoGui(QMainWindow, gui_path):
         self.display_width = self.videoDisplay.width()
         self.display_height = self.videoDisplay.height()
 
+        # videoPlayer 초기화
+        self.videoPlayer = QMediaPlayer(self)
+        # self.videoPlayer.setVideoOutput(self.videoDisplay)
 
         # 기본 경로
         self.default_filepath = "../Object-Detection-for-real-driving/data/"
         self.savePath.setText(self.default_filepath)
 
-        
         self.setting = False
         self.detect_use = False
 
@@ -77,8 +79,8 @@ class VideoGui(QMainWindow, gui_path):
         # 객체 인식 시작
         self.btnDetection.clicked.connect(self.start_detection)
 
-
-
+        self.btnPlay.clicked.connect(self.play)
+        
     def load_to_file(self):
         """
         self.default_filepath로 설정된 경로에 있는 폴더의  모든 확장자를 띄움
@@ -92,23 +94,49 @@ class VideoGui(QMainWindow, gui_path):
         if extension in image_extension:
             self.same_image_save_count = 0
             self.videoPlay.hide()
-
-            pixmap_image(self, self.filename)
-            
+            pixmap_image(self, self.filename)       
                     
-
         elif extension in video_extension:
             self.videoOn = True
             self.videoPlay.show()
             # 비디오를 멈추고 다시 재생할 수 있도록 개선 필요
             pixmap_video(self, self.filename)
             
-
-        
         else:
             print("파일을 열 수 없습니다.")
+    
+    def pixmap_video(self, filename, detect_flag=False):
+        # ... (기존 코드)
+        self.filename, _ = QFileDialog.getOpenFileName(self, "My Gallery", self.default_filepath, "*.*")
+        extension = self.filename.split("/")[-1].split(".")[-1]
 
+        if extension in video_extension:
+            self.videoOn = True
+            self.videoPlay.show()
 
+            media_content = QMediaContent(QUrl.fromLocalFile(filename))
+            self.videoPlayer.setMedia(media_content)
+
+            self.videoPlayer.setVideoOutput(None)
+
+            self.videoPlayer.play()
+
+            if detect_flag:
+                # 객체 인식 기능이 켜져 있으면 해당 기능 수행
+                self.start_detection()
+
+    def play(self):
+        if self.videoOn:
+            if self.videoPlayer.state() == QMediaPlayer.PlayingState:
+                self.videoPlayer.pause()
+                self.videoPlay.setText("Play")  # Assuming self.videoPlay is a button to play/pause
+            elif self.videoPlayer.state() == QMediaPlayer.PausedState:
+                self.videoPlayer.play()
+                self.videoPlay.setText("Pause")
+            else:
+                self.videoPlayer.stop()
+        else:
+            print("안됨")
 
     def open_cam(self):
         """
@@ -133,6 +161,8 @@ class VideoGui(QMainWindow, gui_path):
             self.btnLoad.show()
             self.btnRecord.hide()
             self.visualText_out.clear()
+
+            self.videoDisplay.clear()
 
             pixmap_video(self, self.camNum, flag=self.camOn)
 
@@ -182,7 +212,6 @@ class VideoGui(QMainWindow, gui_path):
     def clear_to_display(self):
         # Text 창도 Display도 깨끗하게
         self.videoDisplay.clear()
-        self.visualText_in.clear()
         self.visualText_out.clear()
 
 
@@ -224,6 +253,7 @@ class VideoGui(QMainWindow, gui_path):
 if __name__ == "__main__":
     app = QApplication(sys.argv)    
     opencv_gui = VideoGui()
+    opencv_gui.resize(1220,700)
     opencv_gui.show()
 
     sys.exit(app.exec_())

@@ -9,8 +9,6 @@ from PyQt5.QtWidgets import QApplication
 from YOLOv8 import Yolov8Model
 from Prediction_HomoGraphy import HomoGraphy
 
-
-
 class VideoLoad:
 
     def __init__(self, select=2, width=1024, height=768, flag=False):
@@ -32,7 +30,6 @@ class VideoLoad:
         # FPS 계산을 위한 이전 시간
         previous_time = 0
 
-        
         while True:
             # FPS 계산을 위한 현재 시간
             current_time = time.time()
@@ -73,7 +70,6 @@ class VideoLoad:
 
 # PyQt5로 열기 flag는 Cam On/Off , detect_flag는 Object Detect On/Off
 def pixmap_video(self, video, flag=True, detect_flag=False):
-    self.visualText_in.clear()
     self.visualText_out.clear()
     count = 1
 
@@ -89,7 +85,7 @@ def pixmap_video(self, video, flag=True, detect_flag=False):
     previous_time = 0
 
     
-    while True:
+    while flag:
         current_time = time.time()
 
         ret, frame = capture.read()
