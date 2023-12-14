@@ -36,6 +36,7 @@ class ImageLoad:
 def pixmap_image(self, image):
     self.visualText_in.clear()
     self.visualText_out.clear()
+
     
     image = cv2.imread(image)
 
