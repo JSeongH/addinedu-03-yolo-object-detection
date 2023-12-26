@@ -1,5 +1,16 @@
 # deeplearning-repo-2
+  - 자율 주행 차량을 위한 객체 인식을 구현하고 동영상을 통해 시연한다.
 ## 시연
+
+# 개발자 소개
+
+### **강소희** Data Labeling 및 Yolo 버전별 비교 및 Training
+### **문서영** Data Labeling 및 자료 수집
+### **박성준** Line Detection
+### **윤승구** 
+### **조성호** 팀장, GUI 제작 및 Data Labeling
+
+
 ### 프레젠테이션 제작 중
 https://docs.google.com/presentation/d/1NLL-hCcgQd6KIzOE16hZ8M1Slx2JfaAaS_rDXG6gFvU/edit#slide=id.g2a6a870480e_1_158
 ## 환경 설정
