@@ -1,19 +1,22 @@
-# deeplearning-repo-2
+# Object Detection for Autonomous Driving
   - 자율 주행 차량을 위한 객체 인식을 구현하고 동영상을 통해 시연한다.
+ <br>
+ 
 # 시연
 
+ <br>
+ 
 # 개발자 소개
-
  - **강소희** Data labeling 및 YOLO 버전별 비교 및 training
  - **문서영** 인식할 객체 class 정의, YOLO 자료 수집, data labeling 및 자동화 위한 YOLO 모델 학습
  - **박성준** Line detection
  - **윤승구** 
  - **조성호** 팀장, GUI 제작 및 Data labeling, YOLO 모델 학습
  <br>
+ 
+### 프레젠테이션
+[Object Detection for Autonomous Driving](https://docs.google.com/presentation/d/1NLL-hCcgQd6KIzOE16hZ8M1Slx2JfaAaS_rDXG6gFvU/edit?usp=sharing)
 
-
-### 프레젠테이션 제작 중
-https://docs.google.com/presentation/d/1NLL-hCcgQd6KIzOE16hZ8M1Slx2JfaAaS_rDXG6gFvU/edit#slide=id.g2a6a870480e_1_158
 ## 환경 설정
 **중요** Opencv와 PyQt5, torch가 충돌이 잘 일어나는 거 같습니다. 반드시 가상환경에서만 설정해 주세요. <br>
 <br>
