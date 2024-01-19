@@ -4,11 +4,11 @@
 
 # 개발자 소개
 
- -  **강소희** Data Labeling 및 Yolo 버전별 비교 및 Training
- - **문서영** Data Labeling 및 자료 수집
- - **박성준** Line Detection
+ - **강소희** Data labeling 및 YOLO 버전별 비교 및 training
+ - **문서영** 인식할 객체 class 정의, YOLO 자료 수집, data labeling 및 자동화 위한 YOLO 모델 학습
+ - **박성준** Line detection
  - **윤승구** 
- - **조성호** 팀장, GUI 제작 및 Data Labeling
+ - **조성호** 팀장, GUI 제작 및 Data labeling, YOLO 모델 학습
  <br>
 
 
