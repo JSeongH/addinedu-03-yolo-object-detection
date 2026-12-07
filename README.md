@@ -1,3 +1,20 @@
+> **📦 보관본 안내**
+> 애드인에듀 ROS·AI 자율주행 과정 3기의 **딥러닝 팀 프로젝트**를 개인 계정에 옮겨 둔 보관본입니다.
+>
+> | 항목 | 내용 |
+> |---|---|
+> | 원본 | `addinedu-ros-3rd/deeplearning-repo-2` (커밋 기록·브랜치 그대로) |
+> | 기간 · 인원 | 2023.11.17 ~ 2023.12.14 · 5명 (**팀장**) |
+> | 내 역할 | 데이터 라벨링, YOLOv8 학습(32 클래스·2,800장), 카메라 캘리브레이션·homography 거리 추정, PyQt5 GUI와 전체 통합 |
+> | 기술 | Python, YOLOv8, OpenCV, PyQt5, PyTorch(CUDA 11.8) |
+>
+> **브랜치**
+> - `main` : 최종본 (실행 진입점 `main.py`, 학습된 가중치 `best.pt`, 시연 영상 `test_data/`)
+> - `opencv_speed_measurement` : optical flow 속도 측정 시도
+> - `teammate-repo/main` : 팀원 저장소 `Object-Detection-for-real-driving` 보관 (이미지 크롤링, MobileNet-SSD 실험)
+
+---
+
 # Object Detection for Autonomous Driving
   - 자율 주행 차량을 위한 객체 인식을 구현하고 동영상을 통해 시연한다.
  <br>
